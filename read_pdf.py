@@ -11,8 +11,9 @@ for page in pdf:
 
 pdf.close()
 
-chunks = create_chunks(full_text, 500, 50)
+chunks = create_chunks(full_text, 30, 5)
 
-for index, chunk in enumerate(chunks):
-    print(f"\nCHUNK {index + 1}")
-    print(chunk)
+if __name__ == "__main__":
+    for index, chunk in enumerate(chunks):
+        print(f"\nCHUNK {index + 1}")
+        print(chunk)
