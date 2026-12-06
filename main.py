@@ -28,6 +28,7 @@ def answer_from_context(context, question):
 
     prompt = f"""
     Answer the question using only the context below.
+    Include all important conditions, limitations, and time periods mentioned in the context.
 
     Context:
     {context}

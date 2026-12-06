@@ -2,51 +2,65 @@
     {
         "question": "How much does XYZ Solutions need to pay?",
         "answerable": true,
-        "expected_clause": "PAYMENT"
+        "expected_clause": "50,000 per month",
+        "expected_answer": "50,000 per month"
     },
     {
         "question": "What is the penalty for late payment?",
         "answerable": false,
-        "expected_clause": null
+        "expected_clause": null,
+        "expected_answer": null
     },
     {
         "question": "How many days of notice are required for termination?",
         "answerable": true,
-        "expected_clause": "TERMINATION"
+        "expected_clause": "60 days written notice",
+        "expected_answer": "60 days"
     },
     {
         "question": "What is the contract's liability limit?",
         "answerable": false,
-        "expected_clause": null
+        "expected_clause": null,
+        "expected_answer": null
     },
     {
         "question": "How long does the agreement automatically renew for?",
         "answerable": true,
-        "expected_clause": "AUTOMATIC RENEWAL"
+        "expected_clause": "automatically renews for another 12 months",
+        "expected_answer": "12 months"
     },
     {
         "question": "Who is responsible for paying legal expenses?",
         "answerable": false,
-        "expected_clause": null
+        "expected_clause": null,
+        "expected_answer": null
     },
     {
         "question": "Can either party end the agreement early?",
         "answerable": true,
-        "expected_clause": "TERMINATION"
+        "expected_clause": "60 days written notice",
+        "expected_keywords": [
+            "either party",
+            "60 days",
+            "written notice"
+        ]
     },
     {
         "question": "What happens if either party breaches confidentiality?",
         "answerable": false,
-        "expected_clause": "CONFIDENTIALITY"
+        "expected_clause": "confidential business information",
+        "expected_answer": null
     },
     {
         "question": "Which two companies signed this agreement?",
         "answerable": true,
-        "expected_clause": "SERVICE AGREEMENT"
+        "expected_clause": "ABC Technologies",
+        "expected_answer": "ABC Technologies and XYZ Solutions"
     },
     {
         "question": "What is the penalty for terminating the agreement without notice?",
         "answerable": false,
-        "expected_clause": "TERMINATION"
+        "expected_clause": "60 days written notice",
+        "expected_answer": null
     }
 ]

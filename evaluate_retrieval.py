@@ -5,6 +5,8 @@ from main import answer_from_context
 total_clause_checks = 0
 successful_retrievals = 0
 correct_behaviour = 0
+total_factual_checks = 0
+correct_factual_answers = 0
 total_answerable = 0
 total_unanswerable = 0
 
@@ -16,7 +18,9 @@ for test in test_cases:
     question = test["question"]
     expected_clause = test["expected_clause"]
     answerable = test["answerable"]
-
+    expected_answer = test.get("expected_answer")
+    expected_keywords = test.get("expected_keywords", [])
+    
     print("Answerable:", answerable)
     if answerable:
         total_answerable += 1
@@ -30,6 +34,19 @@ for test in test_cases:
     answer = answer_from_context(context, question)
     print("LLM Answer:", answer)
     answer_lower = answer.lower()
+    if answerable:
+        total_factual_checks += 1
+
+        keywords_found = all(
+            keyword.lower() in answer.lower()
+            for keyword in expected_keywords
+        )
+
+        if keywords_found:
+            correct_factual_answers += 1
+            print("Factual answer: Correct")
+        else:
+            print("Factual answer: Incorrect")
 
     refused = any(
         phrase in answer_lower
@@ -64,11 +81,19 @@ print("\n--- Evaluation Summary ---")
 
 print("Total clause checks:", total_clause_checks)
 print("Answerable questions:", total_answerable)
+
 print("Unanswerable questions:", total_unanswerable)
 print("Successful retrievals:", successful_retrievals)
 
 print("Correct LLM behaviours:", correct_behaviour)
 print("Total questions:", len(test_cases))
+
+print("Correct factual answers:", correct_factual_answers)
+print("Total factual checks:", total_factual_checks)
+
+if total_factual_checks > 0:
+    factual_rate = (correct_factual_answers / total_factual_checks) * 100
+    print(f"Factual answer accuracy: {factual_rate:.2f}%")
 
 behaviour_rate = (correct_behaviour / len(test_cases)) * 100
 
