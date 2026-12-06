@@ -40,12 +40,14 @@ def answer_from_context(context, question):
 
     return ask_llm(prompt)
 
-question = "What is the penalty if XYZ Solutions pays late?"
+if __name__ == "__main__":
 
-retrieved_chunks = search_contract(question)
+    question = "What is the penalty if XYZ Solutions pays late?"
 
-context = "\n".join(retrieved_chunks)
+    retrieved_chunks = search_contract(question)
 
-answer = answer_from_context(context, question)
+    context = "\n".join(retrieved_chunks)
 
-print(answer)
+    answer = answer_from_context(context, question)
+
+    print(answer)

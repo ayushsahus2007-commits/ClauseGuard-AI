@@ -1,0 +1,52 @@
+[
+    {
+        "question": "How much does XYZ Solutions need to pay?",
+        "answerable": true,
+        "expected_clause": "PAYMENT"
+    },
+    {
+        "question": "What is the penalty for late payment?",
+        "answerable": false,
+        "expected_clause": null
+    },
+    {
+        "question": "How many days of notice are required for termination?",
+        "answerable": true,
+        "expected_clause": "TERMINATION"
+    },
+    {
+        "question": "What is the contract's liability limit?",
+        "answerable": false,
+        "expected_clause": null
+    },
+    {
+        "question": "How long does the agreement automatically renew for?",
+        "answerable": true,
+        "expected_clause": "AUTOMATIC RENEWAL"
+    },
+    {
+        "question": "Who is responsible for paying legal expenses?",
+        "answerable": false,
+        "expected_clause": null
+    },
+    {
+        "question": "Can either party end the agreement early?",
+        "answerable": true,
+        "expected_clause": "TERMINATION"
+    },
+    {
+        "question": "What happens if either party breaches confidentiality?",
+        "answerable": false,
+        "expected_clause": "CONFIDENTIALITY"
+    },
+    {
+        "question": "Which two companies signed this agreement?",
+        "answerable": true,
+        "expected_clause": "SERVICE AGREEMENT"
+    },
+    {
+        "question": "What is the penalty for terminating the agreement without notice?",
+        "answerable": false,
+        "expected_clause": "TERMINATION"
+    }
+]

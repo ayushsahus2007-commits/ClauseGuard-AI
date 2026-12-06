@@ -3,7 +3,10 @@ from read_pdf import chunks
 import chromadb
 
 client = chromadb.PersistentClient(path="./chroma_db")
-collection = client.get_or_create_collection(name="contracts")
+collection = client.get_or_create_collection(
+    name="contracts",
+    metadata={"hnsw:space": "l2"}
+)
 
 def store_chunks():
 
@@ -33,14 +36,16 @@ def search_contract(question, n_results=2):
     )
 
     retrieved_chunks = results["documents"][0]
+    retrieved_distances = results["distances"][0]
 
+    print("Distances:", retrieved_distances)
     return retrieved_chunks
 
 if __name__ == "__main__":
 
     store_chunks()
 
-    question = "How much does XYZ Solutions need to pay?"
+    question = "What is the penalty for terminating the agreement without notice?"
 
     retrieved_chunks = search_contract(question)
 
