@@ -45,7 +45,7 @@ if __name__ == "__main__":
 
     store_chunks()
 
-    question = "What is the penalty for terminating the agreement without notice?"
+    question = "How much does XYZ Solutions need to pay?"
 
     retrieved_chunks = search_contract(question)
 

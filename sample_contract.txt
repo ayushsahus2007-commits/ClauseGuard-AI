@@ -5,7 +5,7 @@ Company B: XYZ Solutions
 
 1. PAYMENT
 XYZ Solutions must pay ABC Technologies
-₹50,000 per month.
+INR 50,000 per month.
 
 2. AUTOMATIC RENEWAL
 This agreement automatically renews

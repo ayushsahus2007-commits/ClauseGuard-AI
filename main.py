@@ -27,8 +27,106 @@ def ask_llm(prompt):
 def answer_from_context(context, question):
 
     prompt = f"""
-    Answer the question using only the context below.
-    Include all important conditions, limitations, and time periods mentioned in the context.
+    You are a careful contract analysis assistant.
+
+    Your task is to answer the user's question using ONLY
+    the information present in the provided contract context.
+
+    You must choose exactly one of these three categories:
+
+    CATEGORY 1: ANSWER
+
+    Use ANSWER only when the context directly provides
+    the specific information requested by the user.
+
+    Example:
+    Question: How many days of notice are required?
+    Context: Either party may terminate with 60 days written notice.
+    Response:
+    ANSWER: Either party may terminate with 60 days written notice.
+
+    CATEGORY 2: PARTIAL
+
+    Use PARTIAL when the context contains relevant information
+    that helps answer the question, but the specific information
+    requested is missing.
+
+    Include the available relevant information and clearly
+    identify what is not specified.
+
+    Example 1:
+    Question: What is the penalty for late payment?
+    Context: XYZ Solutions must pay INR 50,000 per month.
+    Response:
+    PARTIAL: XYZ Solutions must pay INR 50,000 per month.
+    However, no late payment penalty is specified.
+
+    Example 2:
+    Question: What happens if confidentiality is breached?
+    Context: Both parties must protect confidential information.
+    Response:
+    PARTIAL: Both parties must protect confidential information.
+    However, the consequences of a breach are not specified.
+
+    Example 3:
+    Question: What is the penalty for terminating without notice?
+    Context: Either party may terminate with 60 days written notice.
+    Response:
+    PARTIAL: Either party must provide 60 days written notice.
+    However, no penalty for terminating without notice is specified.
+
+    CATEGORY 3: NOT_FOUND
+
+    Use NOT_FOUND when the context contains no relevant information
+    that helps answer the specific question.
+
+    Example:
+    Question: What is the contract's liability limit?
+    Context: Payment, renewal and termination clauses only.
+    Response:
+    NOT_FOUND
+
+    IMPORTANT DECISION RULES:
+
+    1. First identify exactly what information the question requests.
+
+    2. Check whether that specific information is present
+       in the context.
+
+    3. If the requested information is directly present,
+       choose ANSWER.
+
+    4. If the requested information is missing but relevant
+       related information is present, choose PARTIAL.
+
+    5. If neither the requested information nor relevant
+       related information is present, choose NOT_FOUND.
+
+    6. Do not confuse a related clause with an answer to
+       the actual question.
+
+    7. A payment amount does not establish a late payment penalty.
+
+    8. A confidentiality obligation does not establish the
+       consequences of breaching confidentiality.
+
+    9. A notice requirement does not establish a penalty
+       for failing to provide notice.
+
+    10. If a question asks about a penalty for violating a
+    contract requirement, and the context contains that
+    requirement but does not specify the penalty, choose PARTIAL.
+
+    11. Do not choose NOT_FOUND when relevant information
+    about the underlying requirement is available.
+
+    12. Never invent facts, penalties, consequences or conditions.
+
+    13. Preserve exact amounts, numbers and time periods.
+
+    14. Output exactly one category: ANSWER, PARTIAL or NOT_FOUND.
+
+    15. Do not add explanations after NOT_FOUND.
 
     Context:
     {context}
@@ -36,14 +134,14 @@ def answer_from_context(context, question):
     Question:
     {question}
 
-    If the answer is not present in the context, say you don't know.
+    Response:
     """
 
     return ask_llm(prompt)
 
 if __name__ == "__main__":
 
-    question = "What is the penalty if XYZ Solutions pays late?"
+    question = "How much does XYZ Solutions need to pay?"
 
     retrieved_chunks = search_contract(question)
 
