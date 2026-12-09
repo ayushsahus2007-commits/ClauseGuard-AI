@@ -22,6 +22,29 @@ category_results = {
     "NOT_FOUND": {"correct": 0, "total": 0}
 }
 
+confusion_matrix = {
+    "ANSWER": {
+        "ANSWER": 0,
+        "PARTIAL": 0,
+        "NOT_FOUND": 0
+    },
+    "PARTIAL": {
+        "ANSWER": 0,
+        "PARTIAL": 0,
+        "NOT_FOUND": 0
+    },
+    "NOT_FOUND": {
+        "ANSWER": 0,
+        "PARTIAL": 0,
+        "NOT_FOUND": 0
+    }
+}
+
+distance_results = {
+    "ANSWER": [],
+    "PARTIAL": [],
+    "NOT_FOUND": []
+}
 
 # Load test dataset
 with open("retrieval_tests.json", "r") as file:
@@ -43,7 +66,11 @@ for test in test_cases:
     print("Expected clause:", expected_clause)
 
     # Retrieve relevant chunks
-    retrieved_chunks = search_contract(question)
+    retrieved_chunks, retrieved_distances = search_contract(question)
+    print("Distances:", retrieved_distances)
+    distance_results[expected_category].append(
+        retrieved_distances[0]
+    )
     context = "\n".join(retrieved_chunks)
 
     # Generate LLM answer
@@ -57,16 +84,16 @@ for test in test_cases:
     # 1. Category evaluation
     # --------------------------------
 
-    predicted_category = None
+    match = re.search(
+        r"^\s*(?:CATEGORY(?:\s+\d+)?\s*:\s*)?(ANSWER|PARTIAL|NOT_FOUND)\b",
+        answer.strip(),
+        re.IGNORECASE
+    )
 
-    for category in ["ANSWER", "PARTIAL", "NOT_FOUND"]:
-
-        if re.search(
-            r"\b" + category + r"\b",
-            answer_upper
-        ):
-            predicted_category = category
-            break
+    predicted_category = match.group(1).upper() if match else None
+    
+    if predicted_category in confusion_matrix[expected_category]:
+        confusion_matrix[expected_category][predicted_category] += 1
 
     total_category_checks += 1
     category_results[expected_category]["total"] += 1
@@ -203,4 +230,37 @@ for category, result in category_results.items():
 
         print(
             f"{category}: {correct}/{total} ({rate:.2f}%)"
+        )
+
+print("\n--- Confusion Matrix (Expected → Predicted) ---")
+
+print(
+    f"{'Expected':<12} "
+    f"{'ANSWER':<12} "
+    f"{'PARTIAL':<12} "
+    f"{'NOT_FOUND':<12}"
+)
+
+for expected, predictions in confusion_matrix.items():
+
+    print(
+        f"{expected:<12} "
+        f"{predictions['ANSWER']:<12} "
+        f"{predictions['PARTIAL']:<12} "
+        f"{predictions['NOT_FOUND']:<12}"
+    )
+
+print("\n--- Average Top-1 Retrieval Distance ---")
+
+for category, distances in distance_results.items():
+
+    if distances:
+
+        average_distance = sum(distances) / len(distances)
+
+        print(f"{category}: {average_distance:.4f}")
+
+        print(
+            f"Minimum: {min(distances):.4f} | "
+            f"Maximum: {max(distances):.4f}"
         )

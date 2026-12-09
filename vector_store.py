@@ -9,6 +9,10 @@ collection = client.get_or_create_collection(
 )
 
 def store_chunks():
+    existing_ids = collection.get()["ids"]
+
+    if existing_ids:
+        collection.delete(ids=existing_ids)
 
     for index, chunk in enumerate(chunks):
 
@@ -38,8 +42,7 @@ def search_contract(question, n_results=2):
     retrieved_chunks = results["documents"][0]
     retrieved_distances = results["distances"][0]
 
-    print("Distances:", retrieved_distances)
-    return retrieved_chunks
+    return retrieved_chunks, retrieved_distances
 
 if __name__ == "__main__":
 

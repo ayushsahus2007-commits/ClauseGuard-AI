@@ -7,10 +7,12 @@ Company B: XYZ Solutions
 XYZ Solutions must pay ABC Technologies
 INR 50,000 per month.
 
-2. AUTOMATIC RENEWAL
-This agreement automatically renews
-for another 12 months unless either
-party provides 30 days written notice.
+2. TERM AND AUTOMATIC RENEWAL
+This agreement begins on the date it is signed by both
+parties and remains in effect for an initial term of 12 months.
+After the initial term, this agreement automatically
+renews for another 12 months unless terminated
+in accordance with this agreement.
 
 3. TERMINATION
 Either party may terminate this

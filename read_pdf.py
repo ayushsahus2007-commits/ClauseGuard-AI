@@ -11,7 +11,14 @@ for page in pdf:
 
 pdf.close()
 
-chunks = create_chunks(full_text, 30, 5)
+CHUNK_SIZE = 100
+CHUNK_OVERLAP = 20
+
+chunks = create_chunks(
+    full_text,
+    CHUNK_SIZE,
+    CHUNK_OVERLAP
+)
 
 if __name__ == "__main__":
     for index, chunk in enumerate(chunks):
