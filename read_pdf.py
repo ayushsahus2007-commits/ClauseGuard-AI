@@ -14,12 +14,22 @@ pdf.close()
 CHUNK_SIZE = 100
 CHUNK_OVERLAP = 20
 
+ACCESS_LEVEL = "public"
+DEPARTMENT = "general"
+
 chunks = create_chunks(
     full_text,
     CHUNK_SIZE,
     CHUNK_OVERLAP
 )
 
+chunk_metadata = []
+
+for index in range(len(chunks)):
+    chunk_metadata.append({
+        "access_level": ACCESS_LEVEL,
+        "department": DEPARTMENT
+    })
 if __name__ == "__main__":
     for index, chunk in enumerate(chunks):
         print(f"\nCHUNK {index + 1}")

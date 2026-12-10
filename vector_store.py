@@ -1,6 +1,10 @@
 from embedding import get_embedding
-from read_pdf import chunks
+from read_pdf import chunks, chunk_metadata
 import chromadb
+from read_legal_document import (
+    chunks as legal_chunks,
+    chunk_metadata as legal_chunk_metadata
+)
 
 client = chromadb.PersistentClient(path="./chroma_db")
 collection = client.get_or_create_collection(
@@ -14,6 +18,9 @@ def store_chunks():
     if existing_ids:
         collection.delete(ids=existing_ids)
 
+    all_chunks = chunks + legal_chunks
+    all_metadata = chunk_metadata + legal_chunk_metadata
+
     for index, chunk in enumerate(chunks):
 
         embedding = get_embedding(chunk)
@@ -21,13 +28,30 @@ def store_chunks():
         collection.upsert(
             ids=[f"contract_chunk_{index}"],
             documents=[chunk],
-            embeddings=[embedding]
+            embeddings=[embedding],
+            metadatas=[chunk_metadata[index]]
         )
 
     print("All contract chunks stored successfully!")
 
 
-def search_contract(question, n_results=2):
+def search_contract(question, user_role, n_results=2):
+
+    if user_role == "employee":
+        access_filter = {
+            "access_level": "public"
+        }
+
+    elif user_role == "legal_counsel":
+        access_filter = {
+            "$or": [
+                {"access_level": "public"},
+                {"access_level": "legal"}
+            ]
+        }
+
+    else:
+        raise ValueError("Invalid user role")
 
     query_embedding = get_embedding(
         question,
@@ -36,7 +60,8 @@ def search_contract(question, n_results=2):
 
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=n_results
+        n_results=n_results,
+        where=access_filter
     )
 
     retrieved_chunks = results["documents"][0]
@@ -44,15 +69,26 @@ def search_contract(question, n_results=2):
 
     return retrieved_chunks, retrieved_distances
 
+
 if __name__ == "__main__":
 
     store_chunks()
 
     question = "How much does XYZ Solutions need to pay?"
 
-    retrieved_chunks = search_contract(question)
+    retrieved_chunks, retrieved_distances = search_contract(
+        question,
+        user_role="legal_counsel"
+    )
 
     for chunk in retrieved_chunks:
         print("Retrieved:", chunk)
 
     print("Total records:", collection.count())
+
+    stored_data = collection.get()
+
+    print("\nStored metadata:")
+
+    for metadata in stored_data["metadatas"]:
+        print(metadata)
