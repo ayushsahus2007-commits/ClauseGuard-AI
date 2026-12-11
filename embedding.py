@@ -1,13 +1,13 @@
 
 import requests
-
+from config import EMBEDDING_MODEL, OLLAMA_URL
 
 def get_embedding(text, task="search_document"): 
 
     response = requests.post(
-        "http://localhost:11434/api/embed",
+        f"{OLLAMA_URL}/api/embed",
         json={
-            "model": "nomic-embed-text",
+            "model": EMBEDDING_MODEL,
             "input": task + ": " + text
         },
         timeout=120

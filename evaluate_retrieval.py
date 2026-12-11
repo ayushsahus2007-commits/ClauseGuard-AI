@@ -66,7 +66,12 @@ for test in test_cases:
     print("Expected clause:", expected_clause)
 
     # Retrieve relevant chunks
-    retrieved_chunks, retrieved_distances = search_contract(question)
+
+    retrieved_chunks, retrieved_distances = search_contract(
+        question,
+        user_role="employee"
+    )
+
     print("Distances:", retrieved_distances)
     distance_results[expected_category].append(
         retrieved_distances[0]
@@ -84,13 +89,22 @@ for test in test_cases:
     # 1. Category evaluation
     # --------------------------------
 
-    match = re.search(
-        r"^\s*(?:CATEGORY(?:\s+\d+)?\s*:\s*)?(ANSWER|PARTIAL|NOT_FOUND)\b",
-        answer.strip(),
-        re.IGNORECASE
-    )
+    cleaned_answer = answer.strip().upper()
 
-    predicted_category = match.group(1).upper() if match else None
+    if cleaned_answer.startswith("CATEGORY"):
+        cleaned_answer = cleaned_answer.split(":", 1)[-1].strip()
+
+    if cleaned_answer.startswith("NOT_FOUND"):
+        predicted_category = "NOT_FOUND"
+
+    elif cleaned_answer.startswith("PARTIAL"):
+        predicted_category = "PARTIAL"
+
+    elif cleaned_answer.startswith("ANSWER"):
+        predicted_category = "ANSWER"
+
+    else:
+        predicted_category = "UNKNOWN"
     
     if predicted_category in confusion_matrix[expected_category]:
         confusion_matrix[expected_category][predicted_category] += 1

@@ -1,4 +1,5 @@
 import pymupdf
+from config import CHUNK_SIZE, CHUNK_OVERLAP
 from chunk_text import create_chunks
 
 pdf = pymupdf.open("sample_contract.pdf")
@@ -10,9 +11,6 @@ for page in pdf:
     full_text += text
 
 pdf.close()
-
-CHUNK_SIZE = 100
-CHUNK_OVERLAP = 20
 
 ACCESS_LEVEL = "public"
 DEPARTMENT = "general"

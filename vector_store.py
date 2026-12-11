@@ -1,5 +1,6 @@
 from embedding import get_embedding
 from read_pdf import chunks, chunk_metadata
+from config import TOP_K
 import chromadb
 from read_legal_document import (
     chunks as legal_chunks,
@@ -21,7 +22,7 @@ def store_chunks():
     all_chunks = chunks + legal_chunks
     all_metadata = chunk_metadata + legal_chunk_metadata
 
-    for index, chunk in enumerate(chunks):
+    for index, chunk in enumerate(all_chunks):
 
         embedding = get_embedding(chunk)
 
@@ -29,13 +30,13 @@ def store_chunks():
             ids=[f"contract_chunk_{index}"],
             documents=[chunk],
             embeddings=[embedding],
-            metadatas=[chunk_metadata[index]]
+            metadatas=[all_metadata[index]]
         )
 
     print("All contract chunks stored successfully!")
 
 
-def search_contract(question, user_role, n_results=2):
+def search_contract(question, user_role, n_results=TOP_K):
 
     if user_role == "employee":
         access_filter = {
@@ -74,7 +75,7 @@ if __name__ == "__main__":
 
     store_chunks()
 
-    question = "How much does XYZ Solutions need to pay?"
+    question = "What is the maximum liability limit?"
 
     retrieved_chunks, retrieved_distances = search_contract(
         question,
