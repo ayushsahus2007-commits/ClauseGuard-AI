@@ -124,9 +124,26 @@ def answer_from_context(context, question):
 
     13. Preserve exact amounts, numbers and time periods.
 
-    14. Output exactly one category: ANSWER, PARTIAL or NOT_FOUND.
+    
+    14. Your response MUST begin with exactly one of these labels:
+        ANSWER:
+        PARTIAL:
+        NOT_FOUND
 
-    15. Do not add explanations after NOT_FOUND.
+    15. Select only ONE category for the entire response.
+        Never include another category label anywhere in the response.
+
+    16. For ANSWER, provide only the directly supported answer.
+
+    17. For PARTIAL, provide the relevant available information
+        and clearly state what is missing.
+
+    18. For NOT_FOUND, output only:
+        NOT_FOUND
+
+    19. Never combine ANSWER and PARTIAL in the same response.
+        Never provide multiple alternative classifications.
+
 
     Context:
     {context}
