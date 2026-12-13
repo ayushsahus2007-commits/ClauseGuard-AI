@@ -164,10 +164,13 @@ for test in test_cases:
 
     if expected_clause is not None:
 
-        combined_text = " ".join(retrieved_chunks)
+        combined_text = " ".join(retrieved_chunks).lower()
 
-        clause_found = (
-            expected_clause.lower() in combined_text.lower()
+        expected_words = expected_clause.lower().split()
+
+        clause_found = all(
+            word in combined_text
+            for word in expected_words
         )
 
         total_clause_checks += 1

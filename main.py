@@ -144,6 +144,17 @@ def answer_from_context(context, question):
     19. Never combine ANSWER and PARTIAL in the same response.
         Never provide multiple alternative classifications.
 
+    20. If the context directly provides the specific information
+    requested, choose ANSWER even if other related information
+    is missing.
+
+    21. Do not choose PARTIAL merely because the contract does
+    not explain additional details that the user did not ask for.
+
+    22. A payment obligation is not relevant information for a
+    question about maximum damages or liability limits unless
+    the contract explicitly connects them.
+
 
     Context:
     {context}

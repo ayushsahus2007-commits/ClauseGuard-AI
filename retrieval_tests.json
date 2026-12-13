@@ -69,5 +69,40 @@
         "expected_category": "PARTIAL",
         "expected_clause": "60 days written notice",
         "expected_keywords": []
+    },
+    {
+        "question": "What must each party do with the other party's confidential business information?",
+        "answerable": true,
+        "expected_category": "ANSWER",
+        "expected_clause": "protect the other party confidential business information",
+        "expected_keywords": ["protect", "confidential business information"]
+    },
+    {
+        "question": "Can a party disclose confidential information to unauthorized persons or use it for unrelated purposes?",
+        "answerable": true,
+        "expected_category": "ANSWER",
+        "expected_clause": "not disclose unauthorized persons",
+        "expected_keywords": ["not disclose", "unauthorized persons", "agreement purposes"]
+    },
+    {
+        "question": "When does the agreement renew, and how long is the renewal period?",
+        "answerable": true,
+        "expected_category": "ANSWER",
+        "expected_clause": "automatically renews for another 12 months unless terminated",
+        "expected_keywords": ["12 months", "renews", "unless terminated"]
+    },
+    {
+        "question": "What notice is required to terminate the agreement, and is a termination fee specified?",
+        "answerable": false,
+        "expected_category": "PARTIAL",
+        "expected_clause": "60 days written notice",
+        "expected_keywords": ["60 days", "written notice"]
+    },
+    {
+        "question": "What is the maximum amount a party can be required to pay for damages?",
+        "answerable": false,
+        "expected_category": "NOT_FOUND",
+        "expected_clause": null,
+        "expected_keywords": []
     }
 ]
