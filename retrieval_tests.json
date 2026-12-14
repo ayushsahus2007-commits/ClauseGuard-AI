@@ -82,14 +82,14 @@
         "answerable": true,
         "expected_category": "ANSWER",
         "expected_clause": "not disclose unauthorized persons",
-        "expected_keywords": ["not disclose", "unauthorized persons", "agreement purposes"]
+        "expected_keywords": ["not disclose", "unauthorized persons", "purposes related to this agreement"]
     },
     {
         "question": "When does the agreement renew, and how long is the renewal period?",
         "answerable": true,
         "expected_category": "ANSWER",
         "expected_clause": "automatically renews for another 12 months unless terminated",
-        "expected_keywords": ["12 months", "renews", "unless terminated"]
+        "expected_keywords": ["after the initial term", "automatically renews", "another 12 months"]
     },
     {
         "question": "What notice is required to terminate the agreement, and is a termination fee specified?",

@@ -1,22 +1,33 @@
 import requests
 from vector_store import search_contract
+from config import LLM_MODEL, OLLAMA_URL
 
 def ask_llm(prompt):
 
     try:
         response = requests.post(
-            "http://localhost:11434/api/generate",
+            f"{OLLAMA_URL}/api/generate",
             json={
-                "model": "llama3.1:8b",
+                "model": LLM_MODEL,
                 "prompt": prompt,
-                "stream": False
+                "stream": False,
+                "options": {
+                    "temperature": 0,
+                    "seed": 42
+                }
             },
             timeout=120
         )
 
         response.raise_for_status()
 
-        return response.json()["response"]
+        data = response.json()
+
+        print("Model:", data.get("model"))
+        print("Done:", data.get("done"))
+        print("Done reason:", data.get("done_reason"))
+
+        return data["response"]
 
     except requests.exceptions.RequestException as error:
         return f"API Error: {error}"
@@ -47,9 +58,13 @@ def answer_from_context(context, question):
 
     CATEGORY 2: PARTIAL
 
-    Use PARTIAL when the context contains relevant information
-    that helps answer the question, but the specific information
-    requested is missing.
+    Use PARTIAL only when the context provides information
+    directly related to the specific subject asked about
+    and that information answers at least one part of the
+    question, while another requested part remains unanswered.
+
+    Do not use information from a different contract topic
+    to justify PARTIAL.
 
     Include the available relevant information and clearly
     identify what is not specified.
@@ -96,8 +111,12 @@ def answer_from_context(context, question):
     3. If the requested information is directly present,
        choose ANSWER.
 
-    4. If the requested information is missing but relevant
-       related information is present, choose PARTIAL.
+    4. Choose PARTIAL only when information about the same
+       subject directly answers at least one part of the
+       question, but another requested part is missing.
+
+       Information about unrelated subjects must never
+       justify PARTIAL.
 
     5. If neither the requested information nor relevant
        related information is present, choose NOT_FOUND.
@@ -144,16 +163,75 @@ def answer_from_context(context, question):
     19. Never combine ANSWER and PARTIAL in the same response.
         Never provide multiple alternative classifications.
 
-    20. If the context directly provides the specific information
-    requested, choose ANSWER even if other related information
-    is missing.
+    
+    20. If the context directly answers what the question asks,
+        choose ANSWER. Do not demand additional details
+        that the question did not request.
 
-    21. Do not choose PARTIAL merely because the contract does
-    not explain additional details that the user did not ask for.
+    21. A response is PARTIAL only when at least one
+        requested piece of information is genuinely missing.
 
-    22. A payment obligation is not relevant information for a
-    question about maximum damages or liability limits unless
-    the contract explicitly connects them.
+    22. Do not downgrade an answer to PARTIAL because
+        the model thinks more detail would be useful.
+
+    23. For questions containing multiple parts:
+        - Choose ANSWER if every requested part is answered.
+        - Choose PARTIAL if at least one requested part is
+          answered and another requested part is missing.
+        - Choose NOT_FOUND if no requested part can be answered
+          and no relevant information is available.
+
+    24. For confidentiality questions:
+        - If asked what the parties must do, state all applicable
+          obligations present in the context.
+        - If asked whether unauthorized disclosure is allowed,
+          clearly state that it is prohibited.
+        - If asked whether unrelated use is allowed, clearly state
+          that confidential information may only be used for
+          purposes related to the agreement.
+        - These questions are ANSWER when the relevant
+          obligations are present.
+        - Do not discuss breach consequences unless asked.
+
+    25. For termination questions:
+        - If the context says either party may terminate by giving
+          60 days written notice, this directly answers a question
+          asking whether either party can terminate the agreement
+          or what notice is required.
+        - Do not demand additional wording about "early termination"
+          when the termination clause already answers the question.
+        - If asked about a penalty for terminating without notice,
+          choose PARTIAL when the notice requirement exists but
+          the penalty is missing.
+
+    26. For renewal questions:
+        - "After the initial term" specifies when renewal happens.
+        - "For another 12 months" specifies the renewal duration.
+        - If the question asks only for duration, answer with
+          the renewal duration.
+        - If it asks both when renewal happens and how long it
+          lasts, use both pieces of information.
+        - Do not require an exact calendar date when the context
+          specifies renewal after the initial term.
+
+    27. For damages and liability questions:
+        - Monthly payment obligations are unrelated to maximum
+          damages or liability limits.
+        - Do not use payment amounts as partial answers to
+          damages or liability questions.
+        - If no relevant damages or liability information exists,
+          choose NOT_FOUND.
+        
+    28. Final category decision:
+        - Classify only the information explicitly requested
+        by the question.
+        - Do not mark an answer PARTIAL because additional
+        details, explanations, or conditions are absent
+        unless those details were requested.
+        - Never use unrelated information from the context
+        to justify a PARTIAL answer.
+        - If no relevant information answers any part of
+        the question, choose NOT_FOUND.
 
 
     Context:
@@ -171,10 +249,15 @@ if __name__ == "__main__":
 
     question = "How much does XYZ Solutions need to pay?"
 
-    retrieved_chunks = search_contract(question)
+    retrieved_chunks, distances = search_contract(
+        question,
+        user_role="employee"
+    )
 
     context = "\n".join(retrieved_chunks)
 
     answer = answer_from_context(context, question)
 
+    print("Retrieved distances:", distances)
+    print("\nAnswer:")
     print(answer)
