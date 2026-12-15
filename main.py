@@ -26,7 +26,8 @@ def ask_llm(prompt):
         print("Model:", data.get("model"))
         print("Done:", data.get("done"))
         print("Done reason:", data.get("done_reason"))
-
+        print("Prompt eval count:", data.get("prompt_eval_count"))
+        
         return data["response"]
 
     except requests.exceptions.RequestException as error:
