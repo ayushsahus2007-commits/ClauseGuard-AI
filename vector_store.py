@@ -22,6 +22,14 @@ def store_chunks():
     all_chunks = chunks + legal_chunks
     all_metadata = chunk_metadata + legal_chunk_metadata
 
+    for index, metadata in enumerate(all_metadata):
+        metadata["chunk_index"] = index
+
+        if index < len(chunks):
+            metadata["document_id"] = "public_contract"
+        else:
+            metadata["document_id"] = "legal_contract"
+
     for index, chunk in enumerate(all_chunks):
 
         embedding = get_embedding(chunk)
@@ -65,8 +73,44 @@ def search_contract(question, user_role, n_results=TOP_K):
         where=access_filter
     )
 
+    
     retrieved_chunks = results["documents"][0]
     retrieved_distances = results["distances"][0]
+    retrieved_metadata = results["metadatas"][0]
+
+    retrieved_records = []
+
+    for index in range(len(retrieved_chunks)):
+        retrieved_records.append({
+            "text": retrieved_chunks[index],
+            "distance": retrieved_distances[index],
+            "document_id": retrieved_metadata[index]["document_id"],
+            "chunk_index": retrieved_metadata[index]["chunk_index"]
+        })
+
+    retrieved_records.sort(
+        key=lambda record: (
+            record["document_id"],
+            record["chunk_index"]
+        )
+    )
+
+    print("\nRetrieved records:")
+
+    for record in retrieved_records:
+        print({
+            "document_id": record["document_id"],
+            "chunk_index": record["chunk_index"],
+            "distance": record["distance"]
+        })
+
+    retrieved_chunks = [
+        record["text"] for record in retrieved_records
+    ]
+
+    retrieved_distances = [
+        record["distance"] for record in retrieved_records
+    ]
 
     return retrieved_chunks, retrieved_distances
 
