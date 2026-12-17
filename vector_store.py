@@ -1,6 +1,7 @@
 from embedding import get_embedding
 from read_pdf import chunks, chunk_metadata
-from config import TOP_K
+from config import TOP_K, CHUNK_OVERLAP
+from chunk_text import merge_chunks
 import chromadb
 from read_legal_document import (
     chunks as legal_chunks,

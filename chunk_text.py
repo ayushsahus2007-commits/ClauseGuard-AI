@@ -18,12 +18,31 @@ def create_chunks(text, chunk_size=100, overlap=20):
 
     return chunks
 
-    
+def merge_chunks(chunks, overlap=20):
+
+    if not chunks:
+        return ""
+
+    merged_text = chunks[0]
+
+    for chunk in chunks[1:]:
+        words = chunk.split()
+        merged_text += " " + " ".join(words[overlap:])
+
+    return merged_text
+
 if __name__ == "__main__":
-    sample_text = "ClauseGuard AI is learning how to split documents into smaller chunks."
+    sample_chunks = create_chunks(
+        "ClauseGuard AI is learning how to split documents into smaller chunks for reliable retrieval and accurate contract analysis.",
+        10,
+        3
+    )
 
-    result = create_chunks(sample_text, 20, 5)
-
-    for chunk in result:
+    print("Original chunks:")
+    for chunk in sample_chunks:
         print(chunk)
-        print("----------")
+
+    merged_text = merge_chunks(sample_chunks, overlap=3)
+
+    print("\nMerged text:")
+    print(merged_text)
