@@ -14,6 +14,58 @@ collection = client.get_or_create_collection(
     metadata={"hnsw:space": "l2"}
 )
 
+def merge_retrieved_records(records):
+
+    if not records:
+        return []
+
+    groups = []
+    current_group = [records[0]]
+
+    for record in records[1:]:
+
+        previous = current_group[-1]
+
+        same_document = (
+            record["document_id"] == previous["document_id"]
+        )
+
+        consecutive = (
+            record["chunk_index"] == previous["chunk_index"] + 1
+        )
+
+        if same_document and consecutive:
+            current_group.append(record)
+
+        else:
+            groups.append(current_group)
+            current_group = [record]
+
+    groups.append(current_group)
+
+    merged_records = []
+
+    for group in groups:
+
+        merged_text = merge_chunks(
+            [record["text"] for record in group],
+            overlap=CHUNK_OVERLAP
+        )
+
+        merged_records.append({
+            "text": merged_text,
+            "document_id": group[0]["document_id"],
+            "chunk_indices": [
+                record["chunk_index"] for record in group
+            ],
+            "distances": [
+                record["distance"] for record in group
+            ]
+        })
+
+    return merged_records
+
+
 def store_chunks():
     existing_ids = collection.get()["ids"]
 

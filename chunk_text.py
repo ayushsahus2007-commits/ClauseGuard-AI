@@ -18,18 +18,36 @@ def create_chunks(text, chunk_size=100, overlap=20):
 
     return chunks
 
+
 def merge_chunks(chunks, overlap=20):
 
     if not chunks:
         return ""
 
-    merged_text = chunks[0]
+    merged_words = chunks[0].split()
 
     for chunk in chunks[1:]:
-        words = chunk.split()
-        merged_text += " " + " ".join(words[overlap:])
 
-    return merged_text
+        words = chunk.split()
+
+        max_overlap = min(
+            overlap,
+            len(merged_words),
+            len(words)
+        )
+
+        matched_overlap = 0
+
+        for size in range(max_overlap, 0, -1):
+
+            if merged_words[-size:] == words[:size]:
+                matched_overlap = size
+                break
+
+        merged_words.extend(words[matched_overlap:])
+
+    return " ".join(merged_words)
+
 
 if __name__ == "__main__":
     sample_chunks = create_chunks(
